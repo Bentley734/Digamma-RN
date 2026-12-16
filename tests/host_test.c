@@ -132,11 +132,12 @@ static void tap(uint16_t key)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 3 || argc == 4);
-    int shared = !strcmp(argv[2], "shared");
-    restart = argc == 4;
+    assert(argc == 2 || argc == 3);
+    restart = argc == 3;
     test_dir = argv[1];
     app_init();
+    assert(phone.library.count == 1);
+    assert(restart ? !strcmp(phone.recent, "GBC/Demo.gbc") : !phone.recent[0]);
     assert(ps5_skin_find("RN") >= 0);
     assert(level == (restart ? 55 : 50));
     shown = 1;
@@ -211,20 +212,15 @@ int main(int argc, char **argv)
     app_event(PHONE_EV_HIDDEN);
     step(20);
     assert(!mixing && !fields[INT_CIRCLE_APP]);
-    if (shared) {
-        assert(!phone.loaded[0] && !play.armed);
-        shown = 1;
-        app_event(PHONE_EV_SHOWN);
-        step(320);
-        assert(!mixing && !play.armed && !strcmp(phone.recent, "GBC/Demo.gbc"));
-        execute(2);
-        step(100);
-        assert(mixing && ps5_state_exists(1));
-        shown = 0;
-        app_event(PHONE_EV_GAME);
-        step(10);
-        assert(!mixing && !play.armed && !phone.loaded[0]);
-    }
+    assert(play.armed && phone.loaded[0]);
+    shown = 1;
+    app_event(PHONE_EV_SHOWN);
+    step(100);
+    assert(mixing && ps5_state_exists(1));
+    shown = 0;
+    app_event(PHONE_EV_GAME);
+    step(10);
+    assert(!mixing && play.armed && phone.loaded[0]);
     puts("Host: splash, library, settings, GBC, audio, tools, save and resume passed.");
     return 0;
 }
