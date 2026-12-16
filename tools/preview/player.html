@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digamma RN · Menu preview</title>
+<link rel="icon" href="data:image/png;base64,@@FAVICON@@">
+<!-- @@LICENSE@@ -->
+<style>
+@font-face{font-family:DGBook;src:url(data:font/ttf;base64,@@BOOK@@)}
+@font-face{font-family:DGHeavy;src:url(data:font/ttf;base64,@@HEAVY@@)}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100svh; display:grid; place-items:center; padding:28px;
+  font:16px/1.5 system-ui,sans-serif; color:#f5f3ff; color-scheme:dark;
+  background:radial-gradient(ellipse at 25% 70%, #61245655, transparent 54%),
+    radial-gradient(ellipse at 36% 20%, #54389850, transparent 52%), #0c0b16;
+}
+main{display:flex;align-items:center;gap:clamp(46px,8vw,120px)}
+#display{position:relative; width:clamp(275px,43svh,435px); isolation:isolate}
+canvas{
+  display:block;width:100%;border-radius:17px; background:#160e27;
+  box-shadow:0 0 0 7px #090710,0 0 0 8px #837ba0,0 24px 95px #060412af;
+}
+aside{width:330px}
+.eyebrow{margin:0;color:#ff9ace;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(38px,4vw,51px);letter-spacing:-2.5px;line-height:1;margin:12px 0 18px}
+h1 span{color:#b9a8ff}
+p{color:#bcbace;line-height:1.6;margin:12px 0}
+button{
+  display:flex;justify-content:center;align-items:center;gap:10px;
+  border:1px solid #ffffff24;border-radius:14px;background:#ffffff0d;color:inherit;
+  padding:12px 14px; font:600 15px/1.25 system-ui,sans-serif;
+  cursor:pointer;touch-action:manipulation;transition:background .12s,transform .1s
+}
+button:hover{background:#ffffff21}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid #ff9ace;outline-offset:2px}
+#pad{display:flex;justify-content:space-between;align-items:center;margin:28px 0}
+#directions{display:grid;grid-template:repeat(3,47px)/repeat(3,47px);gap:4px}
+#directions button{font:22px/1 DGBook,sans-serif;background-color:#423659}
+#directions button:hover{background-color:#594577}
+[data-key="up"]{grid-area:1/2}
+[data-key="left"]{grid-area:2/1}
+[data-key="right"]{grid-area:2/3}
+[data-key="down"]{grid-area:3/2}
+#actions{display:grid;gap:10px;width:155px}
+#actions button{justify-content:flex-start}
+#actions b{font:24px/1 DGHeavy,sans-serif;color:#9bdfff}
+#actions button+button b{font:21px/1 DGBook,sans-serif;color:#ff99b0}
+kbd{font:12px/1.4 system-ui,sans-serif;color:#c9c4d5;margin-left:auto}
+footer{display:flex;gap:10px;border-top:1px solid #ffffff19;padding-top:20px}
+footer button{flex:auto}
+footer button:first-child,#message button{background:#e9daff;color:#2e1645}
+footer button:first-child:hover,#message button:hover{background:#fff}
+#status{position:absolute;color:#ffc6e7;font-size:14px}
+#message:not([hidden]){
+  position:absolute;inset:0;display:grid;align-content:center;padding:10%;
+  background:#100d20ed;backdrop-filter:blur(6px);border-radius:17px
+}
+#message h2{margin:8px 0 0}
+#message button{margin-top:16px}
+@media(max-width:780px){
+  body{padding:22px 14px}
+  main{flex-direction:column;gap:18px}
+  aside{width:min(330px,92vw)}
+  #display{width:min(94%,clamp(224px,31svh,335px))}
+  #pad{margin:10px 0}
+  header{display:none}
+  footer{padding-top:8px;border:0}
+  #status{position:static;margin-bottom:0}
+  #actions{width:45%}
+  #actions button{gap:6px;padding:12px 8px}
+  #directions{grid-template:repeat(3,42px)/repeat(3,42px)}
+}
+</style>
+<main>
+  <section id="display" aria-label="Digamma menu preview">
+    <canvas width="512" height="910">Digamma RN needs a browser with canvas support.</canvas>
+    <div id="message" hidden role="dialog" aria-labelledby="title">
+      <div class="eyebrow">Menu preview</div>
+      <h2 id="title"></h2>
+      <p>This is a sample cartridge. Games run in Digamma on PS5.</p>
+      <button data-key="circle">Back to menu</button>
+    </div>
+  </section>
+  <aside>
+    <header>
+      <div class="eyebrow">FruitBasket &nbsp; / &nbsp; PS5 preview</div>
+      <h1>Digamma <span>RN</span></h1>
+      <p>Use the arrow keys or the buttons below to browse the sample library. Open Settings to try the themes and icons.</p>
+    </header>
+    <div id="pad">
+      <div id="directions">
+        <button data-key="up" aria-label="Up">↑</button>
+        <button data-key="left" aria-label="Left">←</button>
+        <button data-key="right" aria-label="Right">→</button>
+        <button data-key="down" aria-label="Down">↓</button>
+      </div>
+      <div id="actions">
+        <button data-key="cross"><b>×</b> Select <kbd>Enter</kbd></button>
+        <button data-key="circle"><b>○</b> Back <kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <footer>
+      <button data-key="settings">Open settings</button>
+      <button data-key="reset">Reset</button>
+    </footer>
+    <p id="status" role="status">Loading preview…</p>
+  </aside>
+</main>
+<script>
+// Keep the SDK's host functions, timer implementations and fetch inside its
+// own scope. The page outside this function uses normal browser APIs.
+function startFabric(globalThis) {
+  const nativeImage = globalThis.nativeImage;
+  Object.defineProperties(globalThis, {
+    onButton:{get:()=>onButton, set:value=>{onButton=value}},
+    tree:{get:()=>tree}
+  });
+  @@SDK@@
+  return Object.assign(globalThis, {frame, drain, layoutEvent, finishLayout});
+}
+</script>
+<script type="module">@@PLAYER@@</script>
+</html>

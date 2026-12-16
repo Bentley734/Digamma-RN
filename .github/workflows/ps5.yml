@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Test controller navigation
+        run: node --test tests/navigation.test.mjs
       - name: Install Linux tools and PS5 SDK v0.50
         run: |
           sudo apt-get update -q
@@ -61,10 +63,11 @@ jobs:
         if: steps.toolchain.outputs.cache-hit != 'true'
         run: bash build/fruitbasket/sdk/react-native/bootstrap.sh
       - name: Test and package Digamma RN
-        if: hashFiles('App.jsx') != ''
-        run: make test check verify
+        run: |
+          make test check
+          python3 tests/host_test.py
+          make verify
       - uses: actions/upload-artifact@v4
-        if: hashFiles('App.jsx') != ''
         with:
           name: Digamma-RN-PS5
           if-no-files-found: error
