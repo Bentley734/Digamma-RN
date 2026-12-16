@@ -22,8 +22,8 @@ def main():
     icon = (build / "icon.bc7").read_bytes()
     manifest = build / "app.json"
     info = json.loads(manifest.read_bytes())
-    if info.get("slug") != "digammarn" or info.get("sdk") != "0.3.0":
-        parser.error("Expected a standalone Digamma RN application built for FruitBasket 0.3.0")
+    if info.get("name") != "Digamma" or info.get("slug") != "digammarn" or info.get("sdk") != "0.3.0":
+        parser.error("Expected Digamma with its separate digammarn install folder for FruitBasket 0.3.0")
     if not app.startswith(b"\x7fELF") or len(icon) != 128 * 128:
         parser.error("Invalid PS5 executable or launcher icon")
     digest = hashlib.sha256(app).hexdigest()
@@ -44,7 +44,7 @@ def main():
     parts = extract_installer((build / "install-digammarn.elf").read_bytes())
     if parts != {"APP_ELF": app, "APP_JSON": manifest.read_bytes(), "APP_ICON": icon}:
         parser.error("Installer contents differ from the application, manifest or icon")
-    print(f"Verified Digamma RN {info['version']} and installer (app SHA-256 {digest})")
+    print(f"Verified Digamma {info['version']} and installer (app SHA-256 {digest})")
 
 
 if __name__ == "__main__":

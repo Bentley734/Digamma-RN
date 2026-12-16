@@ -186,6 +186,7 @@ int main(int argc, char **argv)
     assert(argc == 2 || argc == 3);
     restart = argc == 3;
     test_dir = argv[1];
+    assert(!strcmp(APP_NAME, "Digamma") && !strcmp(APP_SLUG, "digammarn"));
     app_init();
     assert(phone.library.count == 1);
     assert(restart ? !strcmp(phone.recent, "GBC/Demo.gbc") : !phone.recent[0]);

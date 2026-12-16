@@ -204,7 +204,7 @@ static void present(void *result, int status, void *arg) {
     if (stale || !visible || !phone_live_picture_visible() || play.armed) return;
     if (status != PHONE_JOB_DONE || frame.result < 0) {
         failed = 1;
-        phone_log("Digamma RN render failed: %s", status == PHONE_JOB_DONE ? frame.message : "cancelled");
+        phone_log("Digamma render failed: %s", status == PHONE_JOB_DONE ? frame.message : "cancelled");
         circle_tick(phone_now());
         return;
     }

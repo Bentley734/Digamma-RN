@@ -79,9 +79,9 @@ class DigammaRNLayout(App):
 
 def make_layout(native):
     app = DigammaRNLayout(
-        name="Digamma RN", slug="digammarn", version="0.1.4", author="Bentley734",
+        name="Digamma", slug="digammarn", version="0.1.4", author="Bentley734",
         glyph="audio_play", icon=str(native.app.icon_src), header=False,
-        description="A React Native cartridge library with Digamma's native emulator and controls.",
+        description="Play six classic systems on iFruit with a React Native library and independent saves.",
         changes="Preview built-in and custom controller skins in Settings and adjust volume with a visible level bar.",
     )
     # Int 3 belongs to PhoneNav. The native player uses 0/1/5 for tools, 2 for the

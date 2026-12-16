@@ -1,14 +1,14 @@
-# Digamma RN
+# Digamma
 
 ## Description
 
-Play Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and Genesis games on the iFruit phone. Digamma RN pairs a React Native library with [Digamma's native player](https://github.com/Bentley734/Digamma/tree/f021130026388b0bb7d85c22bce23d11e705c4fd). Choose from eight themes, matching splash screens and launcher icons.
+Play Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and Genesis games on the iFruit phone. This edition pairs a React Native library with [Digamma's native player](https://github.com/Bentley734/Digamma/tree/f021130026388b0bb7d85c22bce23d11e705c4fd). Choose from eight themes, matching splash screens and launcher icons.
 
-Keep a second playthrough of the same game. Digamma RN has its own ROM library, in-game saves, manual slots and Quick Resume, separate from the original Digamma. Bring your own games.
+Both editions appear as **Digamma** on iFruit. Each has its own ROM library, saves and Quick Resume. Choose different icons in Settings to tell them apart. Bring your own games.
 
-**[Download Digamma RN v0.1.4](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.4)** for [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). Browse 17 built-in controller options and your own PNGs in Settings. The preview changes as you scroll, and the volume bar shows your current level.
+**[Download Digamma v0.1.4](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.4)** for [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). Browse 17 built-in controller options and your own PNGs in Settings. The preview changes as you scroll, and the volume bar shows your current level.
 
-Digamma RN is experimental. A player tested [v0.1.3](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.3) on PS5 with a Game Boy Advance game. Other systems still need console testing. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
+This edition is experimental. A player tested [v0.1.3](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.3) on PS5 with a Game Boy Advance game. Other systems still need console testing. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
 
 ## Desktop previews
 
@@ -40,9 +40,9 @@ Choose one installation method with GTA VI closed.
 
 Restart FruitBasket to load the new app. No games or saves are bundled.
 
-Digamma RN keeps its own library and progress under `/data/fruitbasket/apps/digammarn/`. Put games in `roms/`. In-game saves live in `saves/`, and manual slots and Quick Resume live in `states/`. The original Digamma keeps its own files under `/data/fruitbasket/apps/digamma/`. Each app can play the same game with independent progress.
+This edition keeps its own library and progress under `/data/fruitbasket/apps/digammarn/`. Put games in `roms/`. In-game saves live in `saves/`, and manual slots and Quick Resume live in `states/`. The original Digamma keeps its own files under `/data/fruitbasket/apps/digamma/`. Each app can play the same game with independent progress.
 
-**Upgrading from v0.1.1** leaves any shared progress in the original Digamma folder. RN picks up its own existing files automatically. To bring progress over manually, close both apps, back up the destination folders and copy the matching ROM and saves with their original names and subfolders. Copying `states/recent.bin` also replaces the destination's Quick Resume selection.
+**Upgrading from v0.1.1** leaves any shared progress in the original Digamma folder. This edition picks up its own existing files automatically. To bring progress over manually, close both apps, back up the destination folders and copy the matching ROM and saves with their original names and subfolders. Copying `states/recent.bin` also replaces the destination's Quick Resume selection.
 
 New profiles start with Vice Pink Dark and 50% volume.
 
@@ -64,16 +64,16 @@ python3 tests/host_test.py
 make verify
 ```
 
-The Hermes test sends controller events through the Fabric bundle and checks the native command IDs. The host test runs the Game Boy Color core with a generated demo cartridge and simulated phone, renderer and audio devices. It checks that RN keeps its own battery saves, manual slots, Quick Resume and preferences across restarts, including when the original Digamma is installed alongside it. The package check compares the installer contents with the compiled app, manifest and launcher icon. Development builds appear under **Digamma-RN-PS5** in GitHub Actions.
+The Hermes test sends controller events through the Fabric bundle and checks the native command IDs. The host test runs the Game Boy Color core with a generated demo cartridge and simulated phone, renderer and audio devices. It checks that the app keeps its own battery saves, manual slots, Quick Resume and preferences across restarts, including when the original Digamma is installed alongside it. The package check compares the installer contents with the compiled app, manifest and launcher icon. Development builds appear under **Digamma-RN-PS5** in GitHub Actions.
 
 ## How it works
 
-[App.jsx](App.jsx) renders a 256 × 455 interface. The [navigation reducer](src/navigation.js) sends small numeric commands through the [Hermes adapter](native/adapter.h). The [native client](native/client.c) checks the selected system and row against its own library. Only the menu runs on the RN worker. The menu and player take turns using the same 12 picture slots, with a separate launcher slot. Leaving the phone cancels stale menu actions.
+[App.jsx](App.jsx) renders a 256 × 455 interface. The [navigation reducer](src/navigation.js) sends small numeric commands through the [Hermes adapter](native/adapter.h). The [native client](native/client.c) checks the selected system and row against its own library. Only the menu runs on the React Native worker. The menu and player take turns using the same 12 picture slots, with a separate launcher slot. Leaving the phone cancels stale menu actions.
 
-During gameplay the native player feeds [FruitBasket's mixer](native/phone_audio.c) at 48 kHz. RN buffers a small reserve, sends up to 512 stereo frames per tick and retains samples if the mixer temporarily refuses a write. This adds a short startup delay. Long stalls can still cause gaps. After playback stops, look for a `Mixer` line in `digammarn.log` if there were late writes, retries or discarded samples.
+During gameplay the native player feeds [FruitBasket's mixer](native/phone_audio.c) at 48 kHz. The player buffers a small reserve, sends up to 512 stereo frames per tick and retains samples if the mixer temporarily refuses a write. This adds a short startup delay. Long stalls can still cause gaps. After playback stops, look for a `Mixer` line in `digammarn.log` if there were late writes, retries or discarded samples.
 
 ## Credits
 
 Thanks to [hadobedo](https://github.com/hadobedo) for FruitBasket, its React Native SDK, and [the original controller and mixer work](https://github.com/Bentley734/Digamma/pull/2). The player and themed artwork come from [Digamma](https://github.com/Bentley734/Digamma). Its dependencies include binjgb, mGBA, FCEUmm, LakeSnes, ClownMDEmu, the FruityFish BC7 encoder and stb_image. See the [core notices](https://github.com/Bentley734/Digamma/tree/v0.4.17/cores) and [vendor sources](https://github.com/Bentley734/Digamma/tree/v0.4.17/vendor).
 
-Digamma RN source is distributed under the [GNU GPL](LICENSE). Third-party artwork, marks and libraries retain their respective rights and licenses.
+Digamma source is distributed under the [GNU GPL](LICENSE). Third-party artwork, marks and libraries retain their respective rights and licenses.
