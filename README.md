@@ -1,12 +1,21 @@
 # Digamma RN
 
-A PS5 experiment for the iFruit phone on [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). React Native draws the library, game lists, settings and icon picker. [Digamma v0.4.17](https://github.com/Bentley734/Digamma/tree/f021130026388b0bb7d85c22bce23d11e705c4fd) handles gameplay, controls, audio and saves.
+## Description
 
-**Start with the desktop preview.** This project has not been verified on PS5 hardware. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
+Play Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and Genesis games on the iFruit phone. Digamma RN pairs a React Native library with [Digamma's native player](https://github.com/Bentley734/Digamma/tree/f021130026388b0bb7d85c22bce23d11e705c4fd). Choose from eight themes, matching splash screens and launcher icons.
 
-| Library | Game selection | Settings | App icon |
-| --- | --- | --- | --- |
-| ![Quick Resume and the library](docs/library.png) | ![Game Boy games](docs/games.png) | ![Grouped settings](docs/settings.png) | ![Icon selection](docs/icons.png) |
+Keep a second playthrough of the same game. Digamma RN has its own ROM library, in-game saves, manual slots and Quick Resume, separate from the original Digamma. Bring your own games.
+
+This experimental build targets [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0) and is untested on PS5 hardware. Start with the desktop preview. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
+
+## Desktop previews
+
+<p>
+  <img src="docs/library.png" alt="Quick Resume and the library" width="23%">
+  <img src="docs/games.png" alt="Game Boy games" width="23%">
+  <img src="docs/settings.png" alt="Grouped settings" width="23%">
+  <img src="docs/icons.png" alt="Icon selection" width="23%">
+</p>
 
 Desktop renders of the React Native menus in Vice Pink Dark. The sample game names are fictional.
 
@@ -18,7 +27,7 @@ Use the arrow keys to browse, Enter to select, Escape to go back, and Page Up or
 
 ## On the phone
 
-Download **Digamma-RN-FTP** from a successful build, extract it and merge its `data` folder into the PS5 FTP root. The package updates only `/data/fruitbasket/apps/digammarn/`. Restart FruitBasket to load the new app. No games or saves are bundled.
+Use `install-digammarn.elf` from the [latest release](https://github.com/Bentley734/Digamma-RN/releases/latest) with FruitBasket. For FTP, download **Digamma-RN-FTP** from a successful build, extract it and merge its `data` folder into the PS5 FTP root. The package updates only `/data/fruitbasket/apps/digammarn/`. Restart FruitBasket to load the new app. No games or saves are bundled.
 
 Digamma RN keeps its own library and progress under `/data/fruitbasket/apps/digammarn/`. Put games in `roms/`. In-game saves live in `saves/`, and manual slots and Quick Resume live in `states/`. The original Digamma keeps its own files under `/data/fruitbasket/apps/digamma/`. Each app can play the same game with independent progress.
 
