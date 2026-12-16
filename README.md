@@ -6,18 +6,24 @@ Play Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and Genesis games on 
 
 Keep a second playthrough of the same game. Digamma RN has its own ROM library, in-game saves, manual slots and Quick Resume, separate from the original Digamma. Bring your own games.
 
-This experimental build targets [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). A player tested [v0.1.3](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.3) on PS5 with a Game Boy Advance game. Other systems still need console testing. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
+**[Download Digamma RN v0.1.4](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.4)** for [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). Browse 17 built-in controller options and your own PNGs in Settings. The preview changes as you scroll, and the volume bar shows your current level.
+
+Digamma RN is experimental. A player tested [v0.1.3](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.3) on PS5 with a Game Boy Advance game. Other systems still need console testing. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
 
 ## Desktop previews
 
 <p>
-  <img src="docs/library.png" alt="Quick Resume and the library" width="23%">
-  <img src="docs/games.png" alt="Game Boy games" width="23%">
-  <img src="docs/settings.png" alt="Settings with a live controller skin preview" width="23%">
-  <img src="docs/icons.png" alt="Icon selection" width="23%">
+  <img src="docs/settings.png" alt="GBC Dandelion controls in Vice Pink Dark" width="31%">
+  <img src="docs/settings-sp.png" alt="Rayquaza SP lid and controls in Liquid Glass Dark" width="31%">
+  <img src="docs/settings-volume.png" alt="Atomic Purple and the volume bar in the iPhone theme" width="31%">
+</p>
+<p>
+  <img src="docs/library.png" alt="Quick Resume and the system library" width="31%">
+  <img src="docs/games.png" alt="Game Boy library in Golden Hour" width="31%">
+  <img src="docs/icons.png" alt="Automatic and independent launcher icons" width="31%">
 </p>
 
-Desktop renders of the React Native menus in Vice Pink Dark. The sample game names are fictional.
+Desktop renders of the React Native menus. The top row shows GBC Dandelion, Rayquaza SP and Atomic Purple. The sample game names are fictional.
 
 ## Try the menu
 
@@ -27,7 +33,12 @@ Use the arrow keys to browse, Enter to select, Escape to go back, and Page Up or
 
 ## On the phone
 
-Use `install-digammarn.elf` from the [latest release](https://github.com/Bentley734/Digamma-RN/releases/latest) with FruitBasket. For FTP, download **Digamma-RN-FTP** from a successful build, extract it and merge its `data` folder into the PS5 FTP root. The package updates only `/data/fruitbasket/apps/digammarn/`. Restart FruitBasket to load the new app. No games or saves are bundled.
+Choose one installation method with GTA VI closed.
+
+- **FruitBasket** — Use [install-digammarn.elf](https://github.com/Bentley734/Digamma-RN/releases/latest/download/install-digammarn.elf) with FruitBasket.
+- **FTP** — Extract the [v0.1.4 FTP ZIP](https://github.com/Bentley734/Digamma-RN/releases/download/v0.1.4/Digamma-RN-0.1.4-FTP.zip) and merge its `data` folder into the PS5 FTP root. Replace the three app files in `/data/fruitbasket/apps/digammarn/` and keep your other files.
+
+Restart FruitBasket to load the new app. No games or saves are bundled.
 
 Digamma RN keeps its own library and progress under `/data/fruitbasket/apps/digammarn/`. Put games in `roms/`. In-game saves live in `saves/`, and manual slots and Quick Resume live in `states/`. The original Digamma keeps its own files under `/data/fruitbasket/apps/digamma/`. Each app can play the same game with independent progress.
 
