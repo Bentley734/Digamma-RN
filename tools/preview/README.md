@@ -19,6 +19,7 @@ python3 layout.py build
 
 ```sh
 npm ci --ignore-scripts --prefix tools/preview
+node --test tools/preview/themes.test.mjs
 node tools/preview/html.mjs
 node tools/preview.mjs library
 node tools/preview.mjs games down cross
@@ -29,6 +30,8 @@ node tools/preview.mjs icons up cross down cross
 Open `build/previews/Digamma-RN.html` locally in a recent browser. It works offline. Use the onscreen controls or press the arrow keys, Enter and Escape. Page Up and Page Down send L1 and R1. Reset restores the original sample settings. Rerun the HTML command after editing the app.
 
 The PNG commands open the app, send each listed button in order, and save the final menu in `build/previews`. Each PNG is 512 × 910 pixels, twice the logical phone dimensions. Text and edges may differ slightly from the console.
+
+The theme test checks the SDK's eight image slots across every cold start, the icon picker and the return to the library. To regenerate the checked-in skyline artwork and symbol strips, run `node tools/preview/art.mjs` and `node tools/preview/symbols.mjs`.
 
 For custom screenshots, import `renderPreview` from `tools/preview.mjs` and pass a snapshot with the same shape as `demo`. Supply explicit snapshots to model replies from the native player.
 
