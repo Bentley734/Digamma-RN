@@ -6,7 +6,7 @@ Play Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and Genesis games on 
 
 Keep a second playthrough of the same game. Digamma RN has its own ROM library, in-game saves, manual slots and Quick Resume, separate from the original Digamma. Bring your own games.
 
-This experimental build targets [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0) and is untested on PS5 hardware. Start with the desktop preview. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
+This experimental build targets [FruitBasket 0.3.0](https://github.com/hadobedo/FruitBasket/releases/tag/v0.3.0). A player tested [v0.1.3](https://github.com/Bentley734/Digamma-RN/releases/tag/v0.1.3) on PS5 with a Game Boy Advance game. Other systems still need console testing. [FruitBasket's React Native notes](https://github.com/hadobedo/FruitBasket/blob/v0.3.0/sdk/react-native/README.md) describe an earlier console panic during a separate hardware experiment.
 
 ## Desktop previews
 
