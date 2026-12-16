@@ -3,8 +3,18 @@
 #include "phone.h"
 #include "input.h"
 #include "circle.h"
+#include "ps5_states.h"
+#include "rom_library.h"
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
+
+// Keep the SDK's phone_dir() private to RN for preferences, skins and logs.
+// The pinned player passes a root separately for states and recent.bin.
+static char shared_root[DIGAMMA_PATH_CAP];
+static const char *game_root(void) {
+    return shared_root[0] ? shared_root : phone_dir();
+}
 
 // The old phone page callbacks aren't registered. Keep the original player,
 // save lifecycle and settings implementation together in one translation unit.
@@ -25,10 +35,14 @@ static void player_int(int i, int32_t v) {
 }
 #define phone_picture player_picture
 #define phone_int player_int
+#define ps5_state_recent(root, key, capacity) ps5_state_recent(game_root(), key, capacity)
+#define ps5_state_open(root, key, rom) ps5_state_open(game_root(), key, rom)
 #define app_init native_init
 #define app_tick native_tick
 #define app_event native_event
 #include "app.c"
+#undef ps5_state_open
+#undef ps5_state_recent
 #undef app_init
 #undef app_event
 #undef app_tick
@@ -44,11 +58,52 @@ static struct rn_circle circle;
 static int visible, busy, stale, failed, wants_back;
 static double busy_since, splash_until;
 static const char *pending;
+static int rescan_on_open;
 static struct {
     unsigned char pixels[384*640];
     char message[512];
     int result, command, back;
 } frame;
+
+// Select a single root for ROMs, battery saves and states for this process.
+// A missing original library is the standalone case. A read error must never
+// silently switch an existing user to a different set of saves.
+static void select_library(void) {
+    const char *dir = phone_dir();
+    size_t n = strlen(dir), slug = sizeof "digammarn" - 1;
+    if (n <= slug || n >= sizeof shared_root || strcmp(dir+n-slug, "digammarn") ||
+        (dir[n-slug-1] != '/' && dir[n-slug-1] != '\\')) return;
+    memcpy(shared_root, dir, n-slug);
+    strcpy(shared_root+n-slug, "digamma");
+    char roms[DIGAMMA_PATH_CAP];
+    struct stat info;
+    if (!make_path(roms, shared_root, "roms") ||
+        (stat(roms, &info) != 0 && errno == ENOENT)) {
+        shared_root[0] = 0;
+        return;
+    }
+    strcpy(phone.rom_dir, roms);
+    if (!make_path(phone.save_dir, shared_root, "saves")) phone.save_dir[0] = 0;
+    mkdir_if_needed(phone.save_dir);
+    phone_log("Digamma RN: using Digamma's ROMs, saves and states");
+}
+
+// Real app switches can leave two players holding different copies of the
+// same cartridge. Release RAM only after the native player has saved it.
+// Brief gaps in live picture acknowledgements still resume immediately.
+static void leave_shared_library(void) {
+    if (!shared_root[0]) return;
+    if (phone.loaded[0]) {
+        if (play.dirty || digamma_save()) return;
+        ps5_state_close();
+        digamma_close();
+        phone.loaded[0] = 0;
+        play.armed = 0;
+        player_owns_tiles = 0;
+        phone.page = HOME;
+    }
+    rescan_on_open = 1;
+}
 
 // Text is display-only. Keep paths and the (shelf, row) mapping in C. At
 // most 256 names of 255 bytes each can expand to twice their size in JSON.
@@ -210,10 +265,15 @@ static void hide(double now) {
 void app_init(void) {
     phone.settings[STYLE] = 7; // Vice Pink Dark until the first saved preference.
     native_init();
+    select_library();
+    rescan_on_open = !!shared_root[0];
     phone_int(2, 90);
 }
 void app_event(int event) {
-    if (event == PHONE_EV_HIDDEN || event == PHONE_EV_GAME) hide(phone_now());
+    if (event == PHONE_EV_HIDDEN || event == PHONE_EV_GAME) {
+        hide(phone_now());
+        leave_shared_library();
+    }
 }
 void app_tick(double now) {
     if (!phone_live_picture_visible()) {
@@ -228,6 +288,10 @@ void app_tick(double now) {
             wants_back = 1;
             phone_int(2, 100+10*phone.shape);
         } else {
+            if (rescan_on_open) {
+                scan_roms();
+                rescan_on_open = 0;
+            }
             phone_picture(PIC_DISPLAY, launch_displays[phone.settings[STYLE]], 65536);
             phone_int(2, 90);
             splash_until = now+1;

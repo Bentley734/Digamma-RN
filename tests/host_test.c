@@ -132,10 +132,12 @@ static void tap(uint16_t key)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 2 || argc == 3);
-    restart = argc == 3;
+    assert(argc == 3 || argc == 4);
+    int shared = !strcmp(argv[2], "shared");
+    restart = argc == 4;
     test_dir = argv[1];
     app_init();
+    assert(ps5_skin_find("RN") >= 0);
     assert(level == (restart ? 55 : 50));
     shown = 1;
     app_event(PHONE_EV_SHOWN);
@@ -181,6 +183,10 @@ int main(int argc, char **argv)
     assert(!next_command);
     assert(shell_mask == 0x1ff && fields[2] >= 100 && fields[INT_CIRCLE_APP]);
     assert(frames > before + 1 && mixing && batches);
+    held = pressed = PHONE_PAD_CROSS;
+    step(50);
+    held = 0;
+    step(12);
     tap(PHONE_PAD_CIRCLE);
     assert(fields[2] >= 100 && mixing);
     tap(PHONE_PAD_R3);
@@ -195,10 +201,30 @@ int main(int argc, char **argv)
     execute(2);     // Quick Resume
     step(100);
     assert(fields[2] >= 100 && mixing);
+    shown = 0;      // A temporary gap in visibility must keep the in-memory game.
+    step(10);
+    assert(!mixing && play.armed && phone.loaded[0]);
+    shown = 1;
+    step(50);
+    assert(mixing && play.armed);
     shown = 0;
     app_event(PHONE_EV_HIDDEN);
     step(20);
     assert(!mixing && !fields[INT_CIRCLE_APP]);
+    if (shared) {
+        assert(!phone.loaded[0] && !play.armed);
+        shown = 1;
+        app_event(PHONE_EV_SHOWN);
+        step(320);
+        assert(!mixing && !play.armed && !strcmp(phone.recent, "GBC/Demo.gbc"));
+        execute(2);
+        step(100);
+        assert(mixing && ps5_state_exists(1));
+        shown = 0;
+        app_event(PHONE_EV_GAME);
+        step(10);
+        assert(!mixing && !play.armed && !phone.loaded[0]);
+    }
     puts("Host: splash, library, settings, GBC, audio, tools, save and resume passed.");
     return 0;
 }

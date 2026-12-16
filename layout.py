@@ -65,7 +65,7 @@ class DigammaRNLayout(App):
 
 def make_layout(native):
     app = DigammaRNLayout(
-        name="Digamma RN", slug="digammarn", version="0.1.0", author="Bentley734",
+        name="Digamma RN", slug="digammarn", version="0.1.1", author="Bentley734",
         glyph="audio_play", icon=str(native.app.icon_src), header=False,
         description="A React Native cartridge library with Digamma's native emulator and controls.",
     )

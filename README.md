@@ -18,7 +18,13 @@ Use the arrow keys to browse, Enter to select, Escape to go back, and Page Up or
 
 ## On the phone
 
-Digamma RN has its own app ID, `digammarn`. It uses only `/data/fruitbasket/apps/digammarn/` for its library, settings and saves. It does not migrate the original app's files. New profiles start with Vice Pink Dark and 50% volume. No games are bundled.
+Download **Digamma-RN-FTP** from a successful build, extract it and merge its `data` folder into the PS5 FTP root. The package updates only `/data/fruitbasket/apps/digammarn/`. Restart FruitBasket to load the new app. No games or saves are bundled.
+
+When RN starts, it looks for `/data/fruitbasket/apps/digamma/roms/`. If present, it uses the original Digamma library directly. Both apps read and write the same in-game saves in `digamma/saves/` and the same manual slots and Quick Resume in `digamma/states/`. RN refreshes the library when you reopen it. Themes, icons, custom skins and other preferences stay in `digammarn/`.
+
+**Back up `saves/` and `states/` before testing.** Play in one app at a time. If the original app still has a cartridge in memory, restart it before returning to that game so it picks up RN's progress.
+
+If the original ROM folder is absent at startup, RN uses its own library under `digammarn/`. It never copies or merges the two libraries. New profiles start with Vice Pink Dark and 50% volume.
 
 - The library recognizes the `GB`, `GBC`, `GBA`, `NES`, `SNES` and `Genesis` subfolders under `roms/`. Choose **Refresh** after adding your own cartridges. Up to 256 games can be indexed. The SDK uses printable ASCII for display.
 - **Quick Resume** appears at the top when a game is available. Press Cross on a game to start it. Circle goes back in menus. L1 and R1 page through a list.
@@ -37,7 +43,7 @@ python3 tests/host_test.py
 make verify
 ```
 
-The Hermes test sends controller events through the Fabric bundle and checks the native command IDs. The host test runs the Game Boy Color core with a generated demo cartridge and simulated phone, renderer and audio devices. It tests saving and reopening in a new process. The package check compares the installer contents with the compiled app, manifest and launcher icon. Development builds appear under **Digamma-RN-PS5** in GitHub Actions.
+The Hermes test sends controller events through the Fabric bundle and checks the native command IDs. The host test runs the Game Boy Color core with a generated demo cartridge and simulated phone, renderer and audio devices. It checks battery saves, manual slots, Quick Resume and separate preferences across restarts with both shared and standalone libraries. The package check compares the installer contents with the compiled app, manifest and launcher icon. Development builds appear under **Digamma-RN-PS5** in GitHub Actions.
 
 ## How it works
 

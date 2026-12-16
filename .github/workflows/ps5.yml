@@ -74,6 +74,17 @@ jobs:
           PY
           python3 tests/host_test.py
           make verify
+      - name: Stage only the RN app for FTP
+        run: |
+          dest=build/ftp/data/fruitbasket/apps/digammarn
+          mkdir -p "$dest"
+          cp build/digammarn.elf "$dest/app.elf"
+          cp build/app.json build/icon.bc7 "$dest/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Digamma-RN-FTP
+          if-no-files-found: error
+          path: build/ftp/
       - name: Prepare offline menu demo
         run: |
           npm ci --ignore-scripts --prefix tools/preview --no-audit --no-fund
