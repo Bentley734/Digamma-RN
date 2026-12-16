@@ -38,6 +38,7 @@ static void player_int(int i, int32_t v) {
 extern int rn_render(const char *, const char *, unsigned char *, char *, int);
 extern int rn_circle_back(void);
 extern int digamma_rn_command(void);
+extern void rn_confirm_tiles(void);
 
 static struct rn_input input;
 static struct rn_circle circle;
@@ -236,6 +237,16 @@ void app_tick(double now) {
     }
     circle_tick(now);
     if (play.armed) {
+        rn_confirm_tiles();
+        // Normally the 5 s battery and 30 s resume writes coincide. If
+        // there's a quiet tick just before the checkpoint, use it while
+        // the next emulated frame and display transfer are still ahead.
+        // Keep the native deadline as a fallback and all save I/O ordered.
+        if (play.running && play.audio_requested &&
+            play.next_resume > now && play.next_resume - now < 0.050 &&
+            play.next_core - now > 0.008 && play.next_send - now > 0.005 &&
+            play.next_save > now && play.next_audio_log > now)
+            play.next_resume = now;
         native_tick(now);
         if (!play.armed) menu();
         return;

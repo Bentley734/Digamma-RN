@@ -17,14 +17,16 @@ def sources(root):
     sys.path.insert(0, str(root))
     import build_ps5 as ps5
 
-    # The two replacements are compiled by FruitBasket's app rule.
-    replaced = {"app.c", "ps5_runtime.c"}
+    # The SDK compiles the RN app and registration. Use RN's mixer-only
+    # output in place of the original app's multi-route audio backend.
+    replaced = {"app.c", "ps5_runtime.c", "audio.c"}
     if not replaced.issubset(ps5.APP_SOURCES):
         raise ValueError("Unexpected Digamma build inputs")
     # The RN runtime also has stb_image. Keep the skin reader private so
     # neither decoder inherits the other one's format or allocation limits.
     units = [(p, ("-DSTB_IMAGE_STATIC",) if p == "ps5_skins.c" else ())
              for p in ps5.APP_SOURCES if p not in replaced]
+    units.append((Path(__file__).resolve().parents[1] / "native/phone_audio.c", ()))
     for core in (ps5.gba, ps5.nes, ps5.snes, ps5.genesis):
         units.extend(core.sources())
     for path, _ in units:

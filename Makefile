@@ -19,7 +19,7 @@ $(B)/app.js: $(B)/app_gen.h
 CORE_DEFS := -DDIGAMMA_HAVE_GBA -DDIGAMMA_HAVE_NES -DDIGAMMA_HAVE_SNES -DDIGAMMA_HAVE_GENESIS
 # app.mk already sets PHONE_LIVE_PAGE=0, PHONE_LIVE_PAD and PHONE_LIVE_TILES.
 CFLAGS += -I$(DIGAMMA) -iquote native -DPHONE_LIVE_OPTIONS=1 $(CORE_DEFS)
-APP_LIBS += $(B)/digamma-cores.a -lSceAudioOut -lkernel_web
+APP_LIBS += $(B)/digamma-cores.a -lkernel_web
 
 # Digamma's registration unit includes the SDK client to set the startup art.
 # Redirect just the client source in app.mk's link recipe. Its include flags and
@@ -30,7 +30,7 @@ $(B)/registration/client.c: native/registration.c $(DIGAMMA)/ps5_runtime.c
 	mkdir -p $(@D)
 	printf '%s\n' '#include "registration.c"' > $@
 
-$(B)/digamma-cores.a: tools/build_cores.py Makefile $(DIGAMMA)/build_ps5.py $(wildcard $(DIGAMMA)/cores/*/build.py $(DIGAMMA)/*.c $(DIGAMMA)/*.h)
+$(B)/digamma-cores.a: tools/build_cores.py native/phone_audio.c Makefile $(DIGAMMA)/build_ps5.py $(wildcard $(DIGAMMA)/cores/*/build.py $(DIGAMMA)/*.c $(DIGAMMA)/*.h)
 	python3 tools/build_cores.py --digamma "$(DIGAMMA)" --runtime "$(RT)" --output "$@" \
 	  --cc "$(CC)" --ar "$(AR)" -- $(CORE_DEFS)
 

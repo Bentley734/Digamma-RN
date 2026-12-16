@@ -20,6 +20,7 @@ static phone_job_done_fn finish;
 static void *argument;
 
 const char *phone_dir(void) { return test_dir; }
+void rn_confirm_tiles(void) {}
 double phone_now(void) { return clock_s; }
 void phone_log(const char *fmt, ...) { (void)fmt; }
 void phone_page(int i) { assert(i == 0); }

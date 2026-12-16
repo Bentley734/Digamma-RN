@@ -58,6 +58,8 @@ The Hermes test sends controller events through the Fabric bundle and checks the
 
 [App.jsx](App.jsx) renders a 256 × 455 interface. The [navigation reducer](src/navigation.js) sends small numeric commands through the [Hermes adapter](native/adapter.h). The [native client](native/client.c) checks the selected system and row against its own library. Only the menu runs on the RN worker. The menu and player take turns using the same 12 picture slots, with a separate launcher slot. Leaving the phone cancels stale menu actions.
 
+During gameplay the native player feeds [FruitBasket's mixer](native/phone_audio.c) at 48 kHz. RN buffers a small reserve, sends up to 512 stereo frames per tick and retains samples if the mixer temporarily refuses a write. This adds a short startup delay. Long stalls can still cause gaps. After playback stops, look for a `Mixer` line in `digammarn.log` if there were late writes, retries or discarded samples.
+
 ## Credits
 
 Thanks to [hadobedo](https://github.com/hadobedo) for FruitBasket, its React Native SDK, and [the original controller and mixer work](https://github.com/Bentley734/Digamma/pull/2). The player and themed artwork come from [Digamma](https://github.com/Bentley734/Digamma). Its dependencies include binjgb, mGBA, FCEUmm, LakeSnes, ClownMDEmu, the FruityFish BC7 encoder and stb_image. See the [core notices](https://github.com/Bentley734/Digamma/tree/v0.4.17/cores) and [vendor sources](https://github.com/Bentley734/Digamma/tree/v0.4.17/vendor).

@@ -63,14 +63,17 @@ def main():
     )
     with TemporaryDirectory(dir=BUILD) as tmp:
         exe = Path(tmp) / ("test.exe" if os.name == "nt" else "test")
-        subprocess.run([
+        flags = [
             os.environ.get("CC", "cc"), "-std=gnu11", "-O1",
             "-DPHONE_LIVE_PAGE=0", "-DPHONE_LIVE_PAD=1", "-DPHONE_LIVE_TILES=1",
             "-DPHONE_LIVE_OPTIONS=1", f"-I{BUILD}", f"-I{PLAYER}",
             f"-I{SDK / 'runtime'}", f"-I{SDK / 'react-native'}",
-            ROOT / "tests/host_test.c", *(PLAYER / s for s in sources),
-            "-lm", "-o", exe,
-        ], check=True, cwd=tmp)
+        ]
+        for test in ("audio_test.c", "registration_test.c"):
+            subprocess.run([*flags, ROOT / "tests" / test, "-o", exe], check=True, cwd=tmp)
+            subprocess.run([exe], check=True, cwd=tmp)
+        subprocess.run([*flags, ROOT / "tests/host_test.c", *(PLAYER / s for s in sources),
+                        "-lm", "-o", exe], check=True, cwd=tmp)
         fixture = exercise(exe, Path(tmp) / "standalone")
         exercise(exe, Path(tmp) / "side-by-side", fixture)
 
