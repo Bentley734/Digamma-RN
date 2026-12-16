@@ -41,8 +41,8 @@ function Masthead({s,p}) {
         <Symbol id={8} size={19} dark={!on}/>
       </View>}
       <View>
-        <T c={on?'#ffffff':'#ede3fc'} size={10} b>{data.resume?'QUICK RESUME':'COLLECTION'}</T>
-        <T c="#ffffff" size={19} b w={data.resume?180:225}>{data.resume||'My library'}</T>
+        <T c={on?'#ffffff':'#ede3fc'} size={10} b>{data.resume?'QUICK RESUME':'MY LIBRARY'}</T>
+        <T c="#ffffff" size={data.resume?19:18} b w={data.resume?180:225}>{data.resume||'Choose a system'}</T>
       </View>
     </View> : <View style={{position:'absolute',left:14,bottom:10}}>
       <T c="#ffffff" size={games?19:22} w={229} b>{games?systems[system]:'Settings'}</T>
@@ -70,7 +70,7 @@ function Library({s,p}) {
         return <Entry key={name} p={p} on={on} first={!i}>
           <View style={spread}>
             <View style={{...row,gap:8}}>
-              <Symbol id={i} size={21} dark={on?!p.dark:p.dark}/>
+              <Symbol id={i} size={21} dark={on?!p.dark:p.dark} selected={on}/>
               <T c={on?p.active:p.ink} size={12} b>{name}</T>
             </View>
             <View style={{...row,gap:4}}>
@@ -154,7 +154,9 @@ const screens={library:Library,games:Games,settings:Settings,icons:Icons};
 const actions={library:'Select',games:'Play',settings:'Change',icons:'Apply'};
 function Hints({s,p}) {
   const text=s.data.notice;
-  return <View style={{...row,...center,gap:17,position:'absolute',bottom:7,left:10,width:236,height:20}}>
+  const paged=s.screen==='games'&&s.data.games[s.system].length>pageSize;
+  return <View style={{...row,...center,gap:paged?10:17,position:'absolute',bottom:7,left:10,width:236,height:20}}>
+    {!text && paged && <T c={p.muted} size={10}>L1 / R1 Page</T>}
     {text?<T w={229} c={p.accent} size={11} align="center">{text}</T>:
       [[ 'X',s.screen==='games'&&!s.data.games[s.system].length?'Refresh':actions[s.screen]],['O',s.screen==='library'?'Close':'Back']].map(([symbol,label])=>
         <View key={label} style={{...row,gap:5}}>
@@ -166,17 +168,20 @@ function Hints({s,p}) {
   </View>;
 }
 export default function App() {
-  const [s,set]=useState(()=>initial(globalThis.desktopTest?demo:empty));
+  // Wait for the saved theme before mounting images. A speculative set of
+  // thumbnails can occupy the SDK's eight slots during the opening frame.
+  const [s,set]=useState(null);
   globalThis.padButtons=true;
-  globalThis.circleBack=s.screen!=='library';
+  globalThis.circleBack=!!s && s.screen!=='library';
   globalThis.onButton=key=>{
     if(key==='paint')return;
     const data=(key==='open'||key==='sync')&&globalThis.inputText ? JSON.parse(globalThis.inputText) : null;
-    const [next,command]=navigate(s,key,data);
+    const [next,command]=navigate(s||initial(data||(globalThis.desktopTest?demo:empty)),key,data);
     globalThis.digammaCommand=command;
     globalThis.circleBack=next.screen!=='library';
     set(next);
   };
+  if(!s)return <View/>;
   const p=themes[s.data.style], Screen=screens[s.screen];
   return <View style={{width:256,height:455,backgroundColor:p.bg}}>
     {s.screen!=='icons' && <Masthead s={s} p={p}/>}

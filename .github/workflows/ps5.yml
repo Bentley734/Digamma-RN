@@ -65,8 +65,24 @@ jobs:
       - name: Test and package Digamma RN
         run: |
           make test check
+          PYTHONPATH=build/fruitbasket/sdk/layout python3 - <<'PY'
+          from pathlib import Path
+          from phonekit.portrait import decode_frame
+          for screen in ("games", "settings", "icons"):
+              raw = Path("build", screen + ".bc7").read_bytes()
+              decode_frame(raw).save(Path("build", screen + ".png"))
+          PY
           python3 tests/host_test.py
           make verify
+      - name: Prepare offline menu demo
+        run: |
+          npm ci --ignore-scripts --prefix tools/preview --no-audit --no-fund
+          node tools/preview/html.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Digamma-RN-preview
+          if-no-files-found: error
+          path: build/previews/Digamma-RN.html
       - uses: actions/upload-artifact@v4
         with:
           name: Digamma-RN-PS5
@@ -80,3 +96,6 @@ jobs:
             build/down.png
             build/right.png
             build/left.png
+            build/games.png
+            build/settings.png
+            build/icons.png

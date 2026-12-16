@@ -21,7 +21,10 @@ def sources(root):
     replaced = {"app.c", "ps5_runtime.c"}
     if not replaced.issubset(ps5.APP_SOURCES):
         raise ValueError("Unexpected Digamma build inputs")
-    units = [(p, ()) for p in ps5.APP_SOURCES if p not in replaced]
+    # The RN runtime also has stb_image. Keep the skin reader private so
+    # neither decoder inherits the other one's format or allocation limits.
+    units = [(p, ("-DSTB_IMAGE_STATIC",) if p == "ps5_skins.c" else ())
+             for p in ps5.APP_SOURCES if p not in replaced]
     for core in (ps5.gba, ps5.nes, ps5.snes, ps5.genesis):
         units.extend(core.sources())
     for path, _ in units:

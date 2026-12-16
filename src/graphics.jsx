@@ -4,7 +4,9 @@ import {View, Image} from 'react-native';
 
 const strips=[
   [require('./art/s00.png'),require('./art/s01.png'),require('./art/s02.png')],
-  [require('./art/s10.png'),require('./art/s11.png'),require('./art/s12.png')]
+  [require('./art/s10.png'),require('./art/s11.png'),require('./art/s12.png')],
+  [require('./art/s20.png'),require('./art/s21.png')],
+  [require('./art/s30.png'),require('./art/s31.png')]
 ];
 const skies=[require('./art/blue.png'),require('./art/glass.png'),require('./art/gold.png'),require('./art/vice.png')];
 const icons = [
@@ -17,9 +19,9 @@ const icons = [
 export function Icon({i,size}) {
   return <Image source={icons[i]} style={{width:size,height:size}}/>;
 }
-export function Symbol({id,size=20,dark=true}) {
+export function Symbol({id,size=20,dark=true,selected=false}) {
   return <View style={{width:size,height:size,overflow:'hidden'}}>
-    <Image source={strips[dark?1:0][id>>2]} resizeMode="stretch"
+    <Image source={strips[Number(dark)+(selected?2:0)][id>>2]} resizeMode="stretch"
       style={{position:'absolute',top:-size*(id%4),left:0,width:size,height:size*4}}/>
   </View>;
 }

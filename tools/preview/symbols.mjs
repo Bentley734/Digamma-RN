@@ -17,15 +17,16 @@ const back='<path d="m14 5-7 7 7 7" stroke-width="2.6"/>';
 const palettes=[['#19c29c','#8651ee','#4579e6','#ed5463','#b54bd6','#167eaa'],
                 ['#36ddbb','#be94ff','#69acff','#ff7678','#ec88ec','#68daef']];
 const shapes=[classic,color,advance,nes,snes,sega,gear,refresh,play,chevron,cart,back];
-for(const dark of [0,1]){
+for(const mode of [0,1,2,3]){
+  const dark=mode%2;
   const ink=dark?'#f9f7ff':'#16162a';
-  for(let sheet=0;sheet<3;sheet++){
+  for(let sheet=0;sheet<(mode>=2?2:3);sheet++){
     const canvas=createCanvas(56,224), c=canvas.getContext('2d');
     for(let k=0;k<4;k++){
-      const i=4*sheet+k, color=palettes[dark][i] || (i===9?'#9595aa':ink);
+      const i=4*sheet+k, color=mode>=2?ink:palettes[dark][i] || (i===9?'#9595aa':ink);
       const svg='<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24"><g stroke="'+color+'" color="'+color+'" stroke-width="1.65" fill="none" stroke-linejoin="round" stroke-linecap="round">'+shapes[i]+'</g></svg>';
       c.drawImage(await loadImage(Buffer.from(svg)),0,k*56);
     }
-    writeFileSync(new URL('../../src/art/s'+dark+sheet+'.png',import.meta.url),canvas.toBuffer('image/png'));
+    writeFileSync(new URL('../../src/art/s'+mode+sheet+'.png',import.meta.url),canvas.toBuffer('image/png'));
   }
 }
