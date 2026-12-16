@@ -1,6 +1,6 @@
 // Desktop-only sample labels. The app on the phone gets its library from C.
 export const demo = {
-  style: 7, icon: 0, resume:'Afterglow', notice:'',
+  style: 7, icon: 0, skin:0, skinCount:17, shape:0, preview:1, resume:'Afterglow', notice:'',
   games: [
     ['Afterglow','Alpine Radio','Cloud Cafe','Copper Bay','Dusk Runner','Field Guide','Lighthouse','Moonlit Road'],
     ['Canopy','Coral Reef','Pocket Racer','Sunroom'],

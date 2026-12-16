@@ -131,6 +131,56 @@ static void tap(uint16_t key)
     step(6);
 }
 
+static void test_previews(void)
+{
+    static uint8_t image[PREVIEW_W * PREVIEW_H * 4];
+    unsigned previous = preview.generation;
+    execute(3);
+    assert(preview.generation != previous);
+    for (unsigned i = 0; i < BUILTINS; ++i) {
+        assert(phone.settings[THEME] == i);
+        assert(preview.lid == (i == 7 ? sp_lid : NULL));
+        for (int j=0; j<9; ++j) assert(preview.panel[j] == shells[i][j]);
+        assert(digamma_rn_preview(image));
+        int top = 0, bottom = 0;
+        for (int p = 0; p < PREVIEW_W * PREVIEW_H; ++p) {
+            assert(image[4*p+3] == 255);
+            if (image[4*p] + image[4*p+1] + image[4*p+2] < 12) continue;
+            if (p < 75 * PREVIEW_W) ++top;
+            else ++bottom;
+        }
+        assert((top > 0) == (i == 7));
+        assert((bottom > 0) == (i != 2));
+        previous = preview.generation;
+        execute(105);
+        assert(preview.generation != previous);
+    }
+    // The fixture includes a real, independently decoded PNG.
+    assert(phone.settings[THEME] == BUILTINS && !strcmp(phone.custom, "RN"));
+    assert(digamma_rn_preview(image) && !preview.lid);
+    assert(preview.panel[0] != shells[0][0]);
+    describe();
+    assert(strstr(snapshot, "\"skin\":17,\"skinCount\":18,") && strstr(snapshot, "\"RN\""));
+    assert(!strstr(snapshot, "invalidSkin"));
+    // A file can disappear after opening Settings but before selecting it.
+    execute(104);
+    char path[DIGAMMA_PATH_CAP];
+    snprintf(path, sizeof path, "%s/skins/RN.png", test_dir);
+    char temp[DIGAMMA_PATH_CAP];
+    snprintf(temp, sizeof temp, "%s/skins/RN.tmp", test_dir);
+    assert(!rename(path, temp));
+    execute(105);
+    describe();
+    assert(strstr(snapshot, "\"invalidSkin\":true"));
+    assert(!rename(temp, path));
+    execute(105);
+    assert(phone.settings[THEME] == 0 && !phone.custom[0]);
+    describe();
+    assert(!strstr(snapshot, "invalidSkin"));
+    assert(!shell_mask && !player_owns_tiles);
+    puts("Host: all 17 controller previews and a custom PNG without menu texture writes passed.");
+}
+
 int main(int argc, char **argv)
 {
     assert(argc == 2 || argc == 3);
@@ -168,6 +218,7 @@ int main(int argc, char **argv)
     shown = 1;
     step(320);
 
+    test_previews();
     execute(1);     // refresh
     execute(101);   // change theme
     execute(119);   // raise volume

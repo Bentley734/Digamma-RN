@@ -3,6 +3,7 @@
 #include "phone.h"
 #include "input.h"
 #include "circle.h"
+#include "skin_preview.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -15,8 +16,20 @@ enum {
     EV_DIGAMMA_BUTTONS, EV_DIGAMMA_SPEED, EV_DIGAMMA_FAST_KEY, EV_DIGAMMA_AUDIO, EV_DIGAMMA_VOLUME
 };
 static int player_owns_tiles;
+static struct skin_art preview;
+// apply_skin supplies either static built-in textures or its own static
+// decoded PNG buffers. Commands run between renders, never during a read.
 static int player_picture(int i, const void *bytes, uint32_t n) {
-    return player_owns_tiles ? phone_picture(i, bytes, n) : 0;
+    if (player_owns_tiles) return phone_picture(i, bytes, n);
+    if (i == PIC_LID) preview.lid = n == 65536 ? bytes : NULL;
+    if (i >= PIC_SHELL0 && i <= PIC_SHELL8) {
+        preview.panel[i - PIC_SHELL0] = n == 16384 ? bytes : NULL;
+        if (i == PIC_SHELL8) ++preview.generation;
+    }
+    return 0;
+}
+int digamma_rn_preview(uint8_t *rgba) {
+    return skin_preview(&preview, rgba);
 }
 static void player_int(int i, int32_t v) {
     // Only this client owns Circle. Never let a native notice claim it, or
@@ -74,14 +87,20 @@ static void describe(void) {
     snprintf(level, sizeof level, "%u%%", volume());
     const char *values[] = {
         styles[s[STYLE]], pin ? styles[pin-1] : "Match theme",
-        skin < BUILTINS ? skin_names[skin] : ps5_skin_name(skin-BUILTINS),
+        skin == 16 ? "Pokemon Yellow" : skin < BUILTINS ? skin_names[skin] : ps5_skin_name(skin-BUILTINS),
         setting_labels[SCALE][s[SCALE]], setting_labels[VIDEO][s[VIDEO]],
         setting_labels[BUTTONS][s[BUTTONS]], speed_label(), setting_labels[FAST_KEY][s[FAST_KEY]],
         setting_labels[SPEAKERS][s[MUTE] ? 3 : s[SPEAKERS]], level
     };
     char *p = snapshot;
-    p += sprintf(p, "{\"style\":%u,\"icon\":%u,\"resume\":", s[STYLE], pin);
+    p += sprintf(p, "{\"style\":%u,\"icon\":%u,\"skin\":%u,\"skinCount\":%u,"
+                 "\"preview\":%u,\"shape\":%d,\"resume\":", s[STYLE], pin, skin,
+                 (unsigned)(BUILTINS + ps5_skins_count()), preview.generation, phone.shape);
     p = quoted(p, phone.loaded[0] ? phone.loaded : phone.recent, 1);
+    // A failed custom decode leaves the cursor on the bad entry, but the
+    // player supplies Pocket Black. Don't label that artwork as the PNG.
+    if (skin >= BUILTINS && preview.panel[0] == shells[0][0])
+        p += sprintf(p, ",\"invalidSkin\":true");
     p += sprintf(p, ",\"notice\":");
     p = quoted(p, phone.notice, 0);
     p += sprintf(p, ",\"values\":[");

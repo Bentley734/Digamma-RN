@@ -3,7 +3,7 @@ import React, {useState} from 'react';
 import {View,Text} from 'react-native';
 import {navigate,initial,styles,labels,systems,pageSize} from './src/navigation.js';
 import {demo} from './src/demo.js';
-import {Icon,Sky,Symbol} from './src/graphics.jsx';
+import {Icon,Sky,Symbol,Controller} from './src/graphics.jsx';
 
 // Canvas, grouped rows, ink, secondary ink, focus, hairline, dark mode.
 const themes=[
@@ -28,7 +28,7 @@ function T({children,c,size=12,b=false,w,align='left'}) {
 function Masthead({s,p}) {
   const {data,home,system,screen}=s;
   const logo=data.icon?data.icon-1:data.style;
-  const library=screen==='library', games=screen==='games';
+  const library=screen==='library';
   const on=home===0;
   return <View style={{height:library?128:94,overflow:'hidden',backgroundColor:'#130f25'}}>
     <Sky theme={data.style}/>
@@ -45,7 +45,7 @@ function Masthead({s,p}) {
         <T c="#ffffff" size={data.resume?19:18} b w={data.resume?180:225}>{data.resume||'Choose a system'}</T>
       </View>
     </View> : <View style={{position:'absolute',left:14,bottom:10}}>
-      <T c="#ffffff" size={games?19:22} w={229} b>{games?systems[system]:'Settings'}</T>
+      <T c="#ffffff" size={19} w={229} b>{systems[system]}</T>
     </View>}
   </View>;
 }
@@ -115,15 +115,54 @@ function Games({s,p}) {
     </View>
   </View>;
 }
+function SkinCard({s,p}) {
+  const {data}=s, on=s.setting===2;
+  const button={...center,width:20,height:20,borderRadius:10,backgroundColor:on?p.accent:p.line};
+  return <View style={{height:102,padding:2,borderRadius:14,backgroundColor:on?p.accent:p.line}}>
+    <View style={{...spread,height:98,paddingLeft:10,paddingRight:6,borderRadius:12,backgroundColor:p.card}}>
+      <View style={{gap:4}}>
+        <T c={p.accent} size={10} b>CONTROLLER SKIN</T>
+        <T c={p.ink} b w={123} size={13}>{data.values[2]||'Plain'}</T>
+        <View style={{...row,gap:7,marginTop:4}}>
+          <View style={button}><T c={on?p.active:p.ink} b>{'<'}</T></View>
+          <T c={p.muted} size={11} align="center" w={53}>{(data.skin+1)+' / '+data.skinCount}</T>
+          <View style={button}><T c={on?p.active:p.ink} b>{'>'}</T></View>
+        </View>
+      </View>
+      <View style={{...center,width:90}}>
+        {data.invalidSkin||data.shape===2 ? <View style={{...center,width:86,height:64,borderRadius:7,backgroundColor:'#100e19'}}>
+          <T c="#ffffff" size={10}>{data.invalidSkin?'Invalid PNG':'Screen only'}</T>
+        </View> : <Controller data={data}/>}
+      </View>
+    </View>
+  </View>;
+}
 function Settings({s,p}) {
-  return <View style={{paddingHorizontal:11,paddingTop:11,gap:8}}>
-    {[[0,1,2],[3,4,5,6,7],[8,9]].map(ids=><View key={ids[0]} style={group}>
+  const {data}=s;
+  const level=Math.max(0,Math.min(100,parseInt(data.values[9],10)||0));
+  return <View style={{paddingHorizontal:11,paddingTop:45,gap:7}}>
+    <Sky theme={data.style} header/>
+    <View style={{...row,gap:7,position:'absolute',top:11,left:14}}>
+      <Icon i={data.icon?data.icon-1:data.style} size={24}/>
+      <T c="#ffffff" size={19} b>Settings</T>
+    </View>
+    {[[0,1],[2],[3,4,5,6,7],[8,9]].map(ids=>ids[0]===2
+      ? <SkinCard key={2} s={s} p={p}/>
+      : <View key={ids[0]} style={group}>
       {ids.map((i,j)=>{
         const on=i===s.setting;
-        return <Entry key={i} p={p} on={on} h={30} first={!j}>
+        const value=on?p.active:p.muted;
+        return <Entry key={i} p={p} on={on} h={28} first={!j}>
           <View style={spread}>
             <T c={on?p.active:p.ink} b size={11}>{labels[i]}</T>
-            <T w={112} align="right" c={on?p.active:p.muted} size={11}>{s.data.values[i]||'-'}</T>
+            {i===9 && <View style={{width:100,height:6,borderRadius:3,backgroundColor:on?(p.dark?'#f5eaf2':'#172238'):p.line}}>
+              {!!level && <View style={{width:level,height:6,borderRadius:3,backgroundColor:on?p.active:p.accent}}/>}
+            </View>}
+            <View style={{...row,gap:6}}>
+              <T w={i===9?36:104} align="right" c={value} size={11}>{data.values[i]||'-'}</T>
+              {i===1 ? <T c={on?p.active:p.accent} b>{'>'}</T>
+                : on && i!==9 && <T c={p.active} b size={10}>{'< >'}</T>}
+            </View>
           </View>
         </Entry>;
       })}
@@ -184,7 +223,7 @@ export default function App() {
   if(!s)return <View/>;
   const p=themes[s.data.style], Screen=screens[s.screen];
   return <View style={{width:256,height:455,backgroundColor:p.bg}}>
-    {s.screen!=='icons' && <Masthead s={s} p={p}/>}
+    {(s.screen==='library'||s.screen==='games') && <Masthead s={s} p={p}/>}
     <Screen s={s} p={p}/>
     <Hints s={s} p={p}/>
   </View>;

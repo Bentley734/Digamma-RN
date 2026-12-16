@@ -50,6 +50,11 @@ function applyRequest(id) {
     const next = (i + (n % 2 ? 1 : -1) + options.length) % options.length;
     data.values[row] = options[next];
     if (!row) data.style = next;
+    if (row === 2) {
+      data.skin = next;
+      data.shape = next === 7 ? 1 : next === 2 ? 2 : 0;
+      data.preview++;
+    }
   } else if (id === actions.refresh) {
     status.textContent = 'Sample library refreshed';
   }

@@ -18,7 +18,20 @@ sys.path[:0] = [str(SDK / "sdk/layout"), str(SOURCE)]
 from phonekit import App, picture, ui
 from phonekit.game import kid
 from phonekit.portrait import portrait_hd
-from theme_art import PC_STYLES, launcher_image, write_art
+from theme_art import PC_STYLES, SKINS, launcher_image, write_art, skin_pieces, skin_lid
+
+
+def desktop_skins(out):
+    """The offline demo has no player. Mirror its 96x171 preview here only."""
+    from PIL import Image
+    out.mkdir(exist_ok=True)
+    for index, (_, name) in enumerate(SKINS):
+        image = Image.new("RGB", (96, 171))
+        if name == "rayquaza-sp":
+            image.paste(skin_lid(name).resize((96, 77), Image.Resampling.BOX))
+        for i, tile in enumerate(skin_pieces(name)):
+            image.paste(tile.resize((32, 32), Image.Resampling.BOX), (i % 3 * 32, 75 + i // 3 * 32))
+        image.save(out / f"{index}.png")
 
 
 def player_layout():
@@ -61,13 +74,15 @@ class DigammaRNLayout(App):
         icons.mkdir(exist_ok=True)
         for index, key in enumerate(PC_STYLES):
             launcher_image(key).save(icons / f"{index}.png")
+        desktop_skins(out / "skin-previews")
 
 
 def make_layout(native):
     app = DigammaRNLayout(
-        name="Digamma RN", slug="digammarn", version="0.1.3", author="Bentley734",
+        name="Digamma RN", slug="digammarn", version="0.1.4", author="Bentley734",
         glyph="audio_play", icon=str(native.app.icon_src), header=False,
         description="A React Native cartridge library with Digamma's native emulator and controls.",
+        changes="Preview built-in and custom controller skins in Settings and adjust volume with a visible level bar.",
     )
     # Int 3 belongs to PhoneNav. The native player uses 0/1/5 for tools, 2 for the
     # display mode, and 6 for overlays. The old launch/notice flag 4 now owns Circle.

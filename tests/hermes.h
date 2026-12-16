@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // FruitBasket's desktop RN_TEST_DRIVER. Use the same bytecode, C++ adapter,
 // Yoga layout, image slots and BC7 encoder used to build the console client.
+#include "ps5_art.h"
+static int previewCount;
+extern "C" int digamma_rn_preview(uint8_t *out) {
+    skin_art art{};
+    for (int i=0; i<9; ++i) art.panel[i] = shells[0][i];
+    ++previewCount;
+    return skin_preview(&art, out);
+}
 static unsigned char rendered[frameBytes];
 static void press(const char *key, int command=0, const char *snapshot="") {
     char error[512] = {};
@@ -30,6 +38,7 @@ int main() {
     press("cross", 2);
     press("up");
     press("cross", 3);
+    if (!previewCount) return 6;
     capture("settings");
     press("right", 101);
     press("down");
@@ -37,6 +46,10 @@ int main() {
     capture("icons");
     press("down");
     press("cross", 203);
+    if (previewCount < 2) return 7;
+    press("down");
+    press("right", 105);
+    press("left", 104);
     press("circle");
     if (rn_circle_back()) return 5;
     // Stand-in for a cold start with the player's real snapshot format.

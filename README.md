@@ -13,7 +13,7 @@ This experimental build targets [FruitBasket 0.3.0](https://github.com/hadobedo/
 <p>
   <img src="docs/library.png" alt="Quick Resume and the library" width="23%">
   <img src="docs/games.png" alt="Game Boy games" width="23%">
-  <img src="docs/settings.png" alt="Grouped settings" width="23%">
+  <img src="docs/settings.png" alt="Settings with a live controller skin preview" width="23%">
   <img src="docs/icons.png" alt="Icon selection" width="23%">
 </p>
 
@@ -38,6 +38,7 @@ New profiles start with Vice Pink Dark and 50% volume.
 - The library recognizes the `GB`, `GBC`, `GBA`, `NES`, `SNES` and `Genesis` subfolders under `roms/`. Choose **Refresh** after adding your own cartridges. Up to 256 games can be indexed. The SDK uses printable ASCII for display.
 - **Quick Resume** appears at the top when a game is available. Press Cross on a game to start it. Circle goes back in menus. L1 and R1 page through a list.
 - **Settings** includes eight menu styles with matching launch art. A saved launcher icon takes effect the next time FruitBasket starts the app process.
+- **Controller skin** in Settings shows a live preview. Use Left and Right to browse or Cross to advance. Standard skins show the controls up close, SP shows the full shell, and Plain leaves just the game screen. Add custom PNG files to `/data/fruitbasket/apps/digammarn/skins/` and reopen Settings to refresh the list. The offline demo includes the 17 built-in choices.
 - During play, hold L1 for controls, use L3 for fast-forward and press R3 to open Game tools. Press and release L1 + R3 to return to the menu. R2 stays with GTA. See [Digamma's player controls](https://github.com/Bentley734/Digamma/tree/v0.4.17#controls-on-official-fruitbasket).
 
 ## Build and test
